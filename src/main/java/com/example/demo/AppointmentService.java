@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import jakarta.transaction.Transactional;
+
 @Service
 
 
@@ -64,7 +66,8 @@ public class AppointmentService {
 	    app.setStatus("CANCELLED");
 	    appointmentRepository.save(app);
 	}
-	
+	//ovde se nastavlja ono iz repository klase, fixuje race condition
+	@Transactional
 	public Appointment create(Appointment app) {
 		
 		if(app.getPocetak() == null) {
@@ -110,7 +113,7 @@ public class AppointmentService {
 		}
 		return true;
 	}
-	
+	@Transactional
 	public Appointment updateAppointmentById(Appointment app) {
 		
 		   String email = SecurityContextHolder.getContext()
@@ -119,7 +122,7 @@ public class AppointmentService {
 
 		   User loggedIn = userRepository.findByEmail(email).orElseThrow();
 		
-		   Appointment existingApp = appointmentRepository.findById(app.getId()).orElse(null);
+		   Appointment existingApp = appointmentRepository.findById(app.getId()).orElseThrow();
 		   
 		   if (existingApp == null) {
 		          return null; 
